@@ -504,6 +504,18 @@ impl XState {
                         list.push(x::ConfigWindow::Height(e.height().into()));
                     }
 
+                    if mask.contains(x::ConfigWindowMask::WIDTH)
+                        || mask.contains(x::ConfigWindowMask::HEIGHT)
+                    {
+                        let dims = WindowDims {
+                            x: e.x(),
+                            y: e.y(),
+                            width: e.width(),
+                            height: e.height(),
+                        };
+                        server_state.set_win_dims(e.window(), dims);
+                    }
+
                     unwrap_or_skip_bad_window_cont!(self.connection.send_and_check_request(
                         &x::ConfigureWindow {
                             window: e.window(),

@@ -896,6 +896,19 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
             .is_popup = is_popup;
     }
 
+    pub fn set_win_dims(&mut self, window: x::Window, dims: WindowDims) {
+        let Some(id) = self.windows.get(&window).copied() else {
+            debug!("not setting dims for unknown window {window:?}");
+            return;
+        };
+
+        self.world
+            .get::<&mut WindowData>(id)
+            .unwrap()
+            .attrs
+            .dims = dims;
+    }
+
     pub fn set_win_title(&mut self, window: x::Window, name: WmName) {
         let Some(data) = self
             .windows
