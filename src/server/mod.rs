@@ -1011,8 +1011,9 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
                 }
                 if let Some(max_size) = &hints.max_size {
                     data.toplevel.set_max_size(
-                        (max_size.width as f64 / scale_factor.0) as i32,
-                        (max_size.height as f64 / scale_factor.0) as i32 + decorations_height,
+                        (max_size.width as f64 / scale_factor.0).ceil() as i32,
+                        (max_size.height as f64 / scale_factor.0).ceil() as i32
+                            + decorations_height,
                     );
                 }
             }
