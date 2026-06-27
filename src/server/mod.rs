@@ -1408,8 +1408,21 @@ impl<S: X11Selection + 'static> InnerServerState<S> {
             }
 
             let (width, height) = (window_data.attrs.dims.width, window_data.attrs.dims.height);
-            for (_, dimensions) in self.world.query::<&OutputDimensions>().iter() {
+            for (_, (dimensions, scale)) in self
+                .world
+                .query::<(&OutputDimensions, &OutputScaleFactor)>()
+                .iter()
+            {
+                // Physical-size match: window X11 pixels match output physical pixels
                 if dimensions.width == width as i32 && dimensions.height == height as i32 {
+                    fullscreen = true;
+                    popup_for = None;
+                    break;
+                }
+                // Logical-size match: window X11 pixels match output logical pixels
+                let logical_width = (dimensions.width as f64 / scale.get()).round() as i32;
+                let logical_height = (dimensions.height as f64 / scale.get()).round() as i32;
+                if logical_width == width as i32 && logical_height == height as i32 {
                     fullscreen = true;
                     popup_for = None;
                     break;
